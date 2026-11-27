@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Demo Semgrep</title>
+</head>
+<body>
+  <h2>Registrar Nota</h2>
+  <input id="titulo" placeholder="Escribe una nota" />
+  <button onclick="guardarNota()">Guardar</button>
+  <p id="estado"></p>
+
+  <script>
+    async function guardarNota() {
+      const titulo = document.getElementById('titulo').value;
+      const res = await fetch('http://localhost:3000/api/notas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titulo })
+      });
+      const data = await res.json();
+      document.getElementById('estado').innerText = `Nota guardada con ID: ${data.id}`;
+      document.getElementById('titulo').value = '';
+    }
+  </script>
+</body>
+</html>
