@@ -3,7 +3,7 @@ const cors = require('cors');
 const { Pool } = require('pg');
 
 const app = express();
-app.use(cors());
+app.use(fcors());
 app.use(express.json());
 
 const pool = new Pool({
