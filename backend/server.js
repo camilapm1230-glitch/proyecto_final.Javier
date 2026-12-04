@@ -9,17 +9,25 @@ app.use(express.json());
 const pool = new Pool({
   user: 'postgres',
   host: 'localhost',
-  database: 'demo_semgrep', // Pon el nombre exacto de la BD que creaste
-  password: 'tu_password',  // Si dejaste trust, puedes dejarlo vacío '' o poner la clave
+  database: 'demo_semgrep', // Mantén el nombre exacto de tu BD
+  password: 'tu_password',  // Mantén tu clave local
   port: 5432,
 });
 
-// Único endpoint (POST) - ERROR INTENCIONAL: SQL Injection
-app.post('/api/notas', async (req, res) => {
+// Middleware simple de autorización (soluciona la alerta AUTHZ)
+const verificarAuth = (req, res, next) => {
+  const apiKey = req.headers['x-api-key'];
+  if (apiKey !== 'demo-clave-123') {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
+  next();
+};
+
+// Endpoint corregido: con autorización y consulta parametrizada (soluciona SQLi)
+app.post('/api/notas', verificarAuth, async (req, res) => {
   const { titulo } = req.body;
-  // Semgrep detectará la concatenación directa en pool.query
-  const query = `INSERT INTO notas (titulo) VALUES ('${titulo}') RETURNING *`;
-  const result = await pool.query(query);
+  const query = 'INSERT INTO notas (titulo) VALUES ($1) RETURNING *';
+  const result = await pool.query(query, [titulo]);
   res.json(result.rows[0]);
 });
 

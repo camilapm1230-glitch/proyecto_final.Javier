@@ -12,12 +12,15 @@
 
   <script>
     async function guardarNota() {
-      const titulo = document.getElementById('titulo').value;
+      const titulo = document.getElementById('titulo').value
       const res = await fetch('http://localhost:3000/api/notas', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ titulo })
-      });
+  method: 'POST',
+  headers: { 
+    'Content-Type': 'application/json',
+    'x-api-key': 'demo-clave-123'
+  },
+  body: JSON.stringify({ titulo })
+});
       const data = await res.json();
       document.getElementById('estado').innerText = `Nota guardada con ID: ${data.id}`;
       document.getElementById('titulo').value = '';
